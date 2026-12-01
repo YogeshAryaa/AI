@@ -230,6 +230,7 @@ fieldset.plain legend { padding: 0; margin-bottom: .4rem; }
 .file-card { margin-top: .7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; max-width: 460px; animation: settle .35s ease-out; }
 .file-card img { display: block; width: 100%; height: auto; background: var(--line); }
 .video-preview { display: block; width: 100%; max-height: 360px; background: #000; }
+.audio-preview { display: block; width: 100%; }
 .img-wait { aspect-ratio: 1; background: linear-gradient(90deg, var(--line), var(--surface), var(--line)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 .file-row { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem; }
 .file-icon { flex: none; font: 700 .7rem/1 var(--font-body); color: #fff; background: var(--bad); border-radius: 6px; padding: .55rem .4rem; letter-spacing: .03em; }

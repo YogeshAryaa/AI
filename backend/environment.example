@@ -69,6 +69,11 @@ COMFYUI_URL=http://127.0.0.1:8188
 COMFYUI_IMAGE_WORKFLOW=
 COMFYUI_VIDEO_WORKFLOW=
 COMFYUI_TIMEOUT_SECONDS=900
+
+# Optional local VoiceStudio speech service (see docs/VOICESTUDIO.md)
+VOICESTUDIO_URL=http://127.0.0.1:3900
+VOICESTUDIO_API_KEY=
+VOICESTUDIO_TIMEOUT_SECONDS=600
 # default colour of chat PDFs (blue, green, red, purple, orange, teal, ...); "green theme mein PDF" overrides it
 PDF_COLOR=blue
 # openai examples: https://api.openai.com/v1 (gpt-image-1), https://api.together.xyz/v1 (black-forest-labs/FLUX.1-schnell)

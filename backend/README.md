@@ -89,6 +89,7 @@ VoltAgent's `awesome-agent-skills` is a catalog/index of independently maintaine
 Admin endpoints: `GET /agent-skills` and `GET /agent-skills/installed`.
 
 Local ComfyUI image/video generation and Ollama prompt enhancement setup: [docs/COMFYUI.md](../docs/COMFYUI.md).
+VoiceStudio text-to-speech and audio transcription connection: [docs/VOICESTUDIO.md](../docs/VOICESTUDIO.md).
 
 ## Optional AutoGen endpoint
 

@@ -9,6 +9,7 @@ const TOOLS = [
   ["poster", "Poster maker"],
   ["image", "AI image"],
   ["video", "AI video"],
+  ["voice", "Voice Studio"],
 ];
 const READ_ACCEPT = ".pdf,.docx,.txt,.md,.html,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff";
 const IMG_ACCEPT = ".png,.jpg,.jpeg,.webp";
@@ -544,6 +545,93 @@ function AiVideo() {
   );
 }
 
+function VoiceStudio() {
+  const [status, setStatus] = useState(null);
+  const [voices, setVoices] = useState([]);
+  const [text, setText] = useState("");
+  const [voice, setVoice] = useState("alloy");
+  const [instructions, setInstructions] = useState("");
+  const [format, setFormat] = useState("wav");
+  const [audio, setAudio] = useState(null);
+  const [transcript, setTranscript] = useState("");
+  const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
+
+  async function refresh() {
+    setErr("");
+    try {
+      const s = await api.voiceStudioStatus();
+      setStatus(s);
+      if (s.connected) {
+        const v = await api.voiceStudioVoices();
+        setVoices(v.voices || []);
+        if (v.voices?.length && voice === "alloy") setVoice(v.voices[0].id);
+      }
+    } catch (e) { setStatus({ connected: false }); setErr(e.message); }
+  }
+  useEffect(() => { refresh(); }, []);
+
+  async function generate(e) {
+    e.preventDefault(); setBusy("speech"); setErr("");
+    try {
+      const result = await api.voiceStudioSpeech({ text, voice, model: "tts-1", response_format: format, instructions });
+      setAudio(result.file);
+    } catch (e2) { setErr(e2.message); }
+    setBusy("");
+  }
+
+  async function transcribe(e) {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    setBusy("transcribe"); setErr(""); setTranscript("");
+    try {
+      const result = await api.voiceStudioTranscribe(file);
+      setTranscript(result.text || "");
+      if (!result.text) setErr("VoiceStudio returned no transcript text.");
+    } catch (e2) { setErr(e2.message); }
+    setBusy("");
+  }
+
+  return (
+    <div className="stack">
+      <p className="hint">VoiceStudio handles speech generation and transcription using its configured local speech engines.</p>
+      <div className="row">
+        <span className={status?.connected ? "okc small" : "warn small"}>
+          {status?.connected ? "VoiceStudio connected" : "VoiceStudio not connected"}
+        </span>
+        <button type="button" className="link" onClick={refresh}>Check connection</button>
+      </div>
+      {!status?.connected && <p className="warn small">Start VoiceStudio, then configure VOICESTUDIO_URL in backend/.env. See docs/VOICESTUDIO.md.</p>}
+      {err && <p className="error">{err}</p>}
+      <div className="grid2">
+        <form className="stack" onSubmit={generate}>
+          <h2>Text to speech</h2>
+          <label>Text to speak<textarea rows={5} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write or paste narration here" /></label>
+          <label>Saved voice
+            <input list="voicestudio-voices" value={voice} onChange={(e) => setVoice(e.target.value)} placeholder="Choose a listed voice or enter a voice ID" />
+            <datalist id="voicestudio-voices">{voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</datalist>
+          </label>
+          <label>Delivery instructions (optional)<input value={instructions} maxLength={1000} onChange={(e) => setInstructions(e.target.value)} placeholder="Warm, clear narration" /></label>
+          <label>Audio format<select value={format} onChange={(e) => setFormat(e.target.value)}>
+            <option value="wav">WAV</option><option value="mp3">MP3</option><option value="flac">FLAC</option><option value="opus">Opus</option><option value="aac">AAC</option>
+          </select></label>
+          <button className="btn" disabled={!status?.connected || busy || !text.trim()}>{busy === "speech" ? "Generating…" : "Generate speech"}</button>
+        </form>
+        <div className="stack">
+          <h2>Transcribe audio</h2>
+          <p className="hint">Choose an audio recording to get its transcript from VoiceStudio.</p>
+          <label className="btn ghost">{busy === "transcribe" ? "Transcribing…" : "Choose audio file"}
+            <input type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" hidden disabled={!status?.connected || !!busy} onChange={transcribe} />
+          </label>
+          {transcript && <><textarea className="mono" rows={8} value={transcript} readOnly aria-label="Audio transcript" />
+            <button type="button" className="btn small ghost" onClick={() => navigator.clipboard.writeText(transcript)}>Copy transcript</button></>}
+        </div>
+      </div>
+      {audio && <div className="stack"><h2>Generated audio</h2><FileCard f={audio} /></div>}
+    </div>
+  );
+}
+
 export default function Studio() {
   const [tool, setTool] = useState(() => load("studio_tool", "scan"));
   const [seed, setSeed] = useState(null);
@@ -551,7 +639,7 @@ export default function Studio() {
   return (
     <div className="page wide">
       <h1>Studio</h1>
-      <p className="lead">Read files, build a resume or poster, and generate images or videos. ComfyUI runs local media workflows; Ollama can improve prompts.</p>
+      <p className="lead">Read files, build a resume or poster, generate ComfyUI images and videos, and create or transcribe speech with VoiceStudio.</p>
       <div className="tabs" role="tablist">
         {TOOLS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tool === id} className={`tab ${tool === id ? "active" : ""}`} onClick={() => setTool(id)}>{label}</button>
@@ -563,6 +651,7 @@ export default function Studio() {
         <div hidden={tool !== "poster"}><Poster /></div>
         <div hidden={tool !== "image"}><AiImage /></div>
         <div hidden={tool !== "video"}><AiVideo /></div>
+        <div hidden={tool !== "voice"}><VoiceStudio /></div>
       </div>
     </div>
   );

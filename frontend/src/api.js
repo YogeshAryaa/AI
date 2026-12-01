@@ -137,6 +137,10 @@ export const api = {
   studioVideo: (json) => req("/studio/video", { method: "POST", json }),
   studioVideos: () => req("/studio/videos"),
   deleteStudioVideo: (id) => req(`/studio/videos/${enc(id)}`, { method: "DELETE" }),
+  voiceStudioStatus: () => req("/studio/voice/status"),
+  voiceStudioVoices: () => req("/studio/voice/voices"),
+  voiceStudioSpeech: (json) => req("/studio/voice/speech", { method: "POST", json }),
+  voiceStudioTranscribe: (file) => { const fd = new FormData(); fd.append("file", file); return req("/studio/voice/transcribe", { method: "POST", body: fd }); },
   // Analyze a table (Excel / CSV file or one of your MongoDB collections) and get Excel / Word / PDF reports
   analyzeFile: (file, { formats = ["xlsx", "docx"], ai = false, question = "" } = {}) => {
     const fd = new FormData();

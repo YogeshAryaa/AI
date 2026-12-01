@@ -74,6 +74,10 @@ A 2 vCPU / 4 GB RAM VPS handles a few hundred thousand records comfortably. For 
 3. **Connect apps**: create one API key per system. Copy-paste code is shown. See `docs/INTEGRATION.md`.
 4. **Ask**.
 
+### Local media integrations
+
+The Studio already supports local ComfyUI image/video workflows. It also connects to VoiceStudio for text-to-speech and audio transcription. Both services run separately from Ask-my-data; configure their local service URLs and workflows as described in [docs/COMFYUI.md](docs/COMFYUI.md) and [docs/VOICESTUDIO.md](docs/VOICESTUDIO.md).
+
 ## Good to know
 
 - **Privacy**: provider keys are encrypted; app keys are stored only as hashes. Passages from your data go to the

@@ -72,6 +72,10 @@ class Config(BaseSettings):
     comfyui_image_workflow: str = ""
     comfyui_video_workflow: str = ""
     comfyui_timeout_seconds: int = 900
+    # --- VoiceStudio local speech service
+    voicestudio_url: str = "http://127.0.0.1:3900"
+    voicestudio_api_key: str = ""
+    voicestudio_timeout_seconds: int = 600
     pdf_color: str = "blue"               # default colour of PDFs made in the chat (see styles.COLORS)
     files_days: int = 0                   # delete generated files after N days (0 = keep)
 

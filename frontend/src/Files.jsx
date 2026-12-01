@@ -3,7 +3,7 @@ import { api, fileUrl } from "./api.js";
 
 export const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
-const ICON = { pdf: "PDF", docx: "DOC", xlsx: "XLS" };
+const ICON = { pdf: "PDF", docx: "DOC", xlsx: "XLS", audio: "AUDIO" };
 
 // Connected apps (Slack, email, ...) the user can send a file to. Fetched once; only the admin token can list them.
 let appsCache = null;
@@ -70,12 +70,14 @@ export function FileCard({ f, preview = false, onDelete = null }) {
   }, [f.url]);
   const isImage = f.kind === "image";
   const isVideo = f.kind === "video";
-  const canOpen = f.kind === "pdf" || isVideo;
+  const isAudio = f.kind === "audio";
+  const canOpen = f.kind === "pdf" || isVideo || isAudio;
   return (
     <div className={`file-card ${f.kind} ${preview ? "wide" : ""}`}>
       {isImage && (url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={f.name} /></a>
         : !err && <div className="img-wait" aria-label="Loading image" />)}
       {isVideo && url && <video className="video-preview" src={url} controls preload="metadata" aria-label={f.name} />}
+      {isAudio && url && <audio className="audio-preview" src={url} controls preload="metadata" aria-label={f.name} />}
       {f.kind === "pdf" && preview && url && <iframe className="pdf-view" src={url} title={f.name} />}
       <div className="file-row">
         {!isImage && <span className={`file-icon ${f.kind}`} aria-hidden="true">{ICON[f.kind] || "FILE"}</span>}

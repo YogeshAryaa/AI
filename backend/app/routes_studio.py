@@ -6,7 +6,7 @@ import logging
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field, ValidationError
 
-from . import comfyui, llm, local_image, media, poster, reader, resume, styles
+from . import comfyui, llm, local_image, media, poster, reader, resume, styles, voice_studio
 from .auth import Principal, require
 from .config import cfg
 from .db import db
@@ -180,6 +180,59 @@ class VideoIn(BaseModel):
     size: str = Field(default="landscape", pattern="^(landscape|portrait|square)$")
     frames: int = Field(default=24, ge=8, le=120)
     enhance: bool = True
+
+
+class SpeechIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    voice: str = Field(default="alloy", min_length=1, max_length=160)
+    model: str = Field(default="tts-1", min_length=1, max_length=120)
+    response_format: str = Field(default="wav", pattern="^(wav|mp3|opus|aac|flac)$")
+    instructions: str = Field(default="", max_length=1000)
+
+
+@router.get("/voice/status")
+async def voice_status(p: Principal = Depends(require("chat"))):
+    return await voice_studio.status()
+
+
+@router.get("/voice/voices")
+async def voice_list(p: Principal = Depends(require("chat"))):
+    try:
+        return {"voices": await voice_studio.voices()}
+    except voice_studio.VoiceStudioError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
+@router.post("/voice/speech")
+async def make_speech(body: SpeechIn, p: Principal = Depends(require("chat"))):
+    try:
+        data, mime = await voice_studio.synthesize(body.text, body.voice, body.model,
+                                                   body.response_format, body.instructions)
+        ext = {"audio/wav": "wav", "audio/mpeg": "mp3", "audio/ogg": "ogg",
+               "audio/aac": "aac", "audio/flac": "flac"}.get(mime)
+        if not ext:
+            raise voice_studio.VoiceStudioError(f"VoiceStudio returned unsupported audio type: {mime}")
+        file = await media.save_file(p.key_id, None, None, "audio", media._slug(body.text[:50], ext), mime, data,
+                                     {"prompt": body.text, "provider": "voicestudio", "voice": body.voice,
+                                      "model": body.model, "format": body.response_format},
+                                     "VoiceStudio · speech")
+        return {"file": file, "voice": body.voice, "model": body.model}
+    except voice_studio.VoiceStudioError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(413, f"Generated audio is too large to store: {exc}") from exc
+
+
+@router.post("/voice/transcribe")
+async def transcribe_audio(file: UploadFile = File(...), p: Principal = Depends(require("chat"))):
+    data = await _bytes(file, cfg.max_upload_mb)
+    if not data:
+        raise HTTPException(400, "Empty audio file")
+    try:
+        result = await voice_studio.transcribe(file.filename or "recording", file.content_type or "", data)
+        return {"filename": file.filename, **result}
+    except voice_studio.VoiceStudioError as exc:
+        raise HTTPException(502, str(exc)) from exc
 
 
 @router.post("/video")
