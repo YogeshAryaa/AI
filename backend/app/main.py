@@ -22,6 +22,7 @@ from .routes_records import router as records_router
 from .routes_studio import router as studio_router
 from .routes_sync import router as sync_router
 from .routes_skills import router as skills_router
+from .routes_agents import router as agents_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("rag")
@@ -95,6 +96,7 @@ app.include_router(studio_router)
 app.include_router(skills_router)
 app.include_router(analyze_router)
 app.include_router(apps_router)
+app.include_router(agents_router)
 
 # Serve the built frontend (npm run build) from the same address, so one server is all you deploy.
 _dist = (Path(__file__).resolve().parent.parent / cfg.frontend_dist).resolve()

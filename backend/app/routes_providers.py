@@ -44,7 +44,7 @@ PRESETS = [
      "model_hint": "meta-llama/Llama-3.2-3B-Instruct, Qwen/Qwen2.5-72B-Instruct", "trusted": False, "key_url": "https://huggingface.co/settings/tokens", "rpm_limit": 10, "category": "Cloud Inference Providers", "note": "Free serverless inference with HF user token"},
     # Local = private and free, but slow on CPU. qwen2.5:3b handles Hindi/Hinglish well; keep it small.
     {"key": "ollama", "name": "Ollama (local)", "base_url": "http://localhost:11434/v1",
-     "model_hint": "qwen2.5:3b, llama3.2:3b", "trusted": True, "key_url": None, "timeout_seconds": 300, "category": "Local & Offline", "note": "Completely offline and private"},
+     "model_hint": "qwen2.5:3b, llama3.2:3b", "trusted": True, "free_tier": True, "key_url": None, "timeout_seconds": 300, "category": "Local & Offline", "note": "Completely offline and private"},
     {"key": "custom", "name": "Custom OpenAI-compatible", "base_url": "", "model_hint": "", "trusted": False, "key_url": None, "category": "Custom"},
 ]
 
@@ -57,6 +57,7 @@ class ProviderIn(BaseModel):
     priority: int = 100
     enabled: bool = True
     trusted: bool = False
+    free_tier: bool = False
     rpm_limit: int = Field(default=0, ge=0)
     rpd_limit: int = Field(default=0, ge=0)
     timeout_seconds: int = Field(default=0, ge=0, le=900)  # 0 = default (60 s); local models need more
@@ -71,6 +72,7 @@ class ProviderPatch(BaseModel):
     priority: int | None = None
     enabled: bool | None = None
     trusted: bool | None = None
+    free_tier: bool | None = None
     rpm_limit: int | None = Field(default=None, ge=0)
     rpd_limit: int | None = Field(default=None, ge=0)
     timeout_seconds: int | None = Field(default=None, ge=0, le=900)
@@ -101,6 +103,7 @@ def _public(p: dict, states: dict) -> dict:
         "id": pid, "name": p["name"], "base_url": p["base_url"], "model": p["model"],
         "api_key_masked": mask(key), "has_key": bool(key), "priority": p.get("priority", 100),
         "enabled": p.get("enabled", True), "trusted": p.get("trusted", False),
+        "free_tier": p.get("free_tier", False),
         "rpm_limit": p.get("rpm_limit", 0), "rpd_limit": p.get("rpd_limit", 0),
         "timeout_seconds": p.get("timeout_seconds", 0),
         "extra_headers": p.get("extra_headers", {}), "stats": p.get("stats", {}),
@@ -133,7 +136,7 @@ async def add_provider(body: ProviderIn):
     doc = {
         "name": body.name, "base_url": _clean_url(body.base_url), "model": body.model.strip(),
         "api_key_enc": encrypt(body.api_key.strip()) if body.api_key.strip() else "",
-        "priority": body.priority, "enabled": body.enabled, "trusted": body.trusted,
+        "priority": body.priority, "enabled": body.enabled, "trusted": body.trusted, "free_tier": body.free_tier,
         "rpm_limit": body.rpm_limit, "rpd_limit": body.rpd_limit, "timeout_seconds": body.timeout_seconds,
         "extra_headers": body.extra_headers, "stats": {"success": 0, "failure": 0},
         "created_at": datetime.now(timezone.utc),

@@ -3,6 +3,14 @@
 Your AI runs on your own server. Each of your systems talks to it over HTTPS with its **own API key**.
 Users of those systems pay nothing: answers come from your data plus the free AI providers you configured.
 
+## Optional AutoGen web-grounded answer
+
+Install the optional packages with `python -m pip install -r backend/requirements-autogen.txt`. Then call `POST /agents/autogen` using an API key with `chat` permission. By default it searches the public web, provides only question-relevant excerpts to the agent sequence, returns citations, and uses AI providers marked **free plan**. Mark providers according to your account's actual billing plan; free quotas can still apply. Set `web_search` to `false` to skip retrieval or `free_ai_only` to `false` to allow any configured provider.
+
+```json
+{"question": "What are the key findings?", "web_search": true, "free_ai_only": true}
+```
+
 ## 1. Get a key (once per system)
 
 In the Ask-my-data UI: **Connect apps → New API key**

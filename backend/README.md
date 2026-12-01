@@ -89,3 +89,7 @@ VoltAgent's `awesome-agent-skills` is a catalog/index of independently maintaine
 Admin endpoints: `GET /agent-skills` and `GET /agent-skills/installed`.
 
 Local ComfyUI image/video generation and Ollama prompt enhancement setup: [docs/COMFYUI.md](../docs/COMFYUI.md).
+
+## Optional AutoGen endpoint
+
+`POST /agents/autogen` uses an analyst/reviewer/editor sequence over filtered public web excerpts and returns citations. It selects only providers explicitly marked **free plan** by default. Use `web_search: false` to skip web retrieval or `free_ai_only: false` to allow other configured providers. Install optional dependencies with `python -m pip install -r requirements-autogen.txt` from `backend/`.

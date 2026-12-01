@@ -6,6 +6,7 @@ the bounded result set and removes duplicate URLs when available.
 """
 import asyncio
 import logging
+import re
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -18,6 +19,64 @@ SEARCH_URL = "https://html.duckduckgo.com/html/"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AskMyData/1.0)"}
 MAX_PAGES = 4
 MAX_PAGE_BYTES = 1_500_000
+MAX_RELEVANT_CHARS = 1800
+MAX_RELEVANT_BLOCKS = 3
+
+_STOPWORDS = {
+    "about", "after", "again", "against", "also", "and", "are", "because", "been", "before", "being", "between",
+    "but", "can", "could", "did", "does", "doing", "down", "during", "each", "from", "further", "had", "has",
+    "have", "having", "here", "how", "into", "its", "itself", "just", "more", "most", "other", "our", "out",
+    "over", "same", "should", "some", "such", "than", "that", "the", "their", "them", "then", "there", "these",
+    "they", "this", "those", "through", "under", "until", "very", "was", "were", "what", "when", "where", "which",
+    "while", "who", "whom", "why", "will", "with", "would", "your", "you", "for", "not", "only", "please",
+    "tell", "give", "show", "find", "search", "information", "about", "does", "what's", "whats", "whats",
+}
+
+
+def _terms(text: str) -> set[str]:
+    """Words used for a conservative relevance gate, including non-English Unicode words."""
+    return {word.casefold() for word in re.findall(r"[^\W_]+", text or "", flags=re.UNICODE)
+            if len(word) > 1 and word.casefold() not in _STOPWORDS}
+
+
+def _match_score(question: str, text: str) -> float:
+    query_terms = _terms(question)
+    if not query_terms:
+        return 0.0
+    matched = len(query_terms & _terms(text))
+    minimum = 1 if len(query_terms) <= 2 else 2
+    coverage = matched / len(query_terms)
+    if matched < minimum or coverage < 0.24:
+        return 0.0
+    normalized_question = " ".join(re.findall(r"[^\W_]+", question.casefold(), flags=re.UNICODE))
+    normalized_text = " ".join(re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE))
+    phrase_bonus = 0.2 if normalized_question and normalized_question in normalized_text else 0.0
+    return coverage + phrase_bonus
+
+
+def _relevant_excerpt(question: str, text: str) -> tuple[str, float]:
+    """Keep only short sentence windows that match the question's important words."""
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text or "") if len(s.strip()) >= 25]
+    windows: list[str] = []
+    i = 0
+    while i < len(sentences):
+        block = sentences[i]
+        while i + 1 < len(sentences) and len(block) < 500 and len(block) + len(sentences[i + 1]) <= 700:
+            i += 1
+            block += " " + sentences[i]
+        windows.append(block[:700])
+        i += 1
+    ranked = [(score, block) for block in windows if (score := _match_score(question, block)) > 0]
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    if not ranked:
+        return "", 0.0
+    selected, used = [], 0
+    for _, block in ranked[:MAX_RELEVANT_BLOCKS]:
+        if used + len(block) > MAX_RELEVANT_CHARS:
+            continue
+        selected.append(block)
+        used += len(block)
+    return "\n".join(selected), ranked[0][0]
 
 
 def _result_url(href: str) -> str | None:
@@ -44,9 +103,10 @@ def _elements_text(html: str) -> str:
     except Exception:
         log.debug("Unstructured HTML extraction failed; using BeautifulSoup", exc_info=True)
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(("script", "style", "noscript", "svg", "nav", "footer", "header")):
+    for tag in soup(("script", "style", "noscript", "svg", "nav", "footer", "header", "aside", "form")):
         tag.decompose()
-    return soup.get_text(" ", strip=True)
+    content = soup.select_one("article") or soup.select_one("main") or soup.body or soup
+    return content.get_text("\n", strip=True)
 
 
 def _normalize(rows: list[dict]) -> list[dict]:
@@ -97,13 +157,18 @@ async def search(question: str) -> list[dict]:
                         return None
                     html = r.content[:MAX_PAGE_BYTES].decode(r.encoding or "utf-8", errors="replace")
                     text = await asyncio.to_thread(_elements_text, html)
-                    text = " ".join(text.split())[:5000]
-                    if not text:
-                        text = row["snippet"]
-                    return {**row, "text": text[:3500]}
+                    text = "\n".join(line.strip() for line in text.splitlines() if line.strip())[:12000]
+                    excerpt, relevance = _relevant_excerpt(question, text)
+                    # If page extraction is blocked, a directly relevant search snippet is still useful.
+                    if not excerpt:
+                        excerpt, relevance = _relevant_excerpt(question, row["snippet"])
+                    if not excerpt:
+                        return None
+                    return {**row, "text": excerpt, "relevance": relevance}
                 except Exception as exc:
                     log.debug("Could not fetch web result %s: %s", row["url"], exc)
-                    return {**row, "text": row["snippet"]} if row["snippet"] else None
+                    excerpt, relevance = _relevant_excerpt(question, row["snippet"])
+                    return {**row, "text": excerpt, "relevance": relevance} if excerpt else None
 
             results = [r for r in await asyncio.gather(*(fetch(row) for row in candidates)) if r and r.get("text")]
             if results and reranker_enabled():
@@ -115,7 +180,11 @@ async def search(question: str) -> list[dict]:
                         results.sort(key=lambda r: r["rerank_score"], reverse=True)
                 except Exception:
                     log.exception("FlashRank web re-ranking failed; keeping search-engine order")
-            return results
+            if results:
+                # Do not show weak tail results just because the search engine returned them.
+                best = max(r.get("relevance", 0.0) for r in results)
+                results = [r for r in results if r.get("relevance", 0.0) >= max(0.24, best - 0.35)]
+            return results[:3]
     except Exception as exc:
         log.info("Web search unavailable: %s", exc)
         return []

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 
-const EMPTY = { name: "", base_url: "", model: "", api_key: "", trusted: false, rpm_limit: 0, timeout_seconds: 0 };
+const EMPTY = { name: "", base_url: "", model: "", api_key: "", trusted: false, free_tier: false, rpm_limit: 0, timeout_seconds: 0 };
 
 function AddForm({ presets, onAdded, count }) {
   const [f, setF] = useState(EMPTY);
@@ -20,6 +20,7 @@ function AddForm({ presets, onAdded, count }) {
       base_url: p.base_url,
       model: p.model_hint,
       trusted: Boolean(p.trusted),
+      free_tier: Boolean(p.free_tier),
       timeout_seconds: p.timeout_seconds || 0,
       rpm_limit: p.rpm_limit || 0,
     });
@@ -85,6 +86,10 @@ function AddForm({ presets, onAdded, count }) {
           <input type="checkbox" checked={f.trusted} onChange={(e) => set("trusted", e.target.checked)} />
           Runs on my own machine (safe for private data)
         </label>
+        <label className="check">
+          <input type="checkbox" checked={f.free_tier} onChange={(e) => set("free_tier", e.target.checked)} />
+          This provider is on a free plan (eligible for free-only agent answers)
+        </label>
       </div>
       {err && <p className="error">{err}</p>}
       <button className="btn" disabled={busy}>{busy ? "Adding…" : "Add provider"}</button>
@@ -111,6 +116,7 @@ function Row({ p, i, last, reload, move }) {
           <strong>{p.name}</strong>
           <span className="muted">{p.model}</span>
           {p.trusted && <span className="tag">local</span>}
+          {p.free_tier && <span className="tag">free plan</span>}
         </div>
         <div className="muted small">
           {p.has_key ? `Key ${p.api_key_masked}` : "No key"} · {p.stats.success || 0} answered · {p.stats.failure || 0} failed
@@ -137,6 +143,7 @@ function Row({ p, i, last, reload, move }) {
         <button className="link" onClick={() => run(async () => setModels((await api.models(p.id)).models))}>Models</button>
         <button className="link" onClick={() => { const v = prompt("Models, separated by commas (tried in this order):", p.model); if (v && v.trim()) run(async () => { await api.patchProvider(p.id, { model: v.trim() }); reload(); }); }}>Edit models</button>
         <button className="link" onClick={() => run(async () => { await api.patchProvider(p.id, { enabled: !p.enabled }); reload(); })}>{p.enabled ? "Turn off" : "Turn on"}</button>
+        <button className="link" onClick={() => run(async () => { await api.patchProvider(p.id, { free_tier: !p.free_tier }); reload(); })}>{p.free_tier ? "Mark paid" : "Mark free"}</button>
         <button className="link danger" onClick={() => confirm(`Delete ${p.name}?`) && run(async () => { await api.deleteProvider(p.id); reload(); })}>Delete</button>
       </div>
     </li>
