@@ -1,0 +1,75 @@
+{
+  "label": "release",
+  "languages": {
+    "en": {
+      "grounded_correct": 0.875,
+      "evidence_p_at_1": 0.875,
+      "claim_support": 1.0,
+      "unsupported_claim": 0.0,
+      "numeric_consistency": 1.0,
+      "citation_correct": 0.875,
+      "language_consistent": 1.0,
+      "gru_used": 1.0,
+      "rouge_l_vs_evidence": 0.852,
+      "bleu2_vs_evidence": 0.776,
+      "missing_handled": 1.0
+    },
+    "hinglish": {
+      "grounded_correct": 1.0,
+      "evidence_p_at_1": 1.0,
+      "claim_support": 1.0,
+      "unsupported_claim": 0.0,
+      "numeric_consistency": 1.0,
+      "citation_correct": 1.0,
+      "language_consistent": 1.0,
+      "gru_used": 1.0,
+      "rouge_l_vs_evidence": 0.822,
+      "bleu2_vs_evidence": 0.68,
+      "missing_handled": 1.0
+    },
+    "hi": {
+      "grounded_correct": 1.0,
+      "evidence_p_at_1": 1.0,
+      "claim_support": 1.0,
+      "unsupported_claim": 0.0,
+      "numeric_consistency": 1.0,
+      "citation_correct": 1.0,
+      "language_consistent": 1.0,
+      "gru_used": 1.0,
+      "rouge_l_vs_evidence": 0.935,
+      "bleu2_vs_evidence": 0.87,
+      "missing_handled": 1.0
+    }
+  },
+  "n_cases": 48,
+  "overall": {
+    "grounded_correct": 0.958,
+    "evidence_p_at_1": 0.958,
+    "numeric_consistency": 1.0,
+    "citation_correct": 0.958,
+    "language_consistent": 1.0,
+    "gru_used": 1.0,
+    "rouge_l_vs_evidence": 0.87,
+    "bleu2_vs_evidence": 0.776,
+    "missing_handled": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "claim_support_rate": 1.0
+  },
+  "latency_ms": {
+    "mean": 152.2,
+    "p95": 289.2
+  },
+  "peak_rss_mb": 852.3,
+  "intent": {
+    "source": "seed_set_(optimistic:_also_used_for_training)",
+    "macro_f1_by_language": {
+      "en": 0.965,
+      "hi": 0.862,
+      "hinglish": 0.902
+    },
+    "ece": 0.037,
+    "loaded_model": true
+  },
+  "human_fluency": "not automated - rate answers in fluency_rating_sheet_release.csv",
+  "eval_seconds": 7.7
+}

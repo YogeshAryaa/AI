@@ -1,0 +1,197 @@
+{"text": "hello", "label": "greeting", "language": "en"}
+{"text": "hi there", "label": "greeting", "language": "en"}
+{"text": "good morning", "label": "greeting", "language": "en"}
+{"text": "hey", "label": "greeting", "language": "en"}
+{"text": "hi, how are you", "label": "greeting", "language": "en"}
+{"text": "good evening", "label": "greeting", "language": "en"}
+{"text": "hello assistant", "label": "greeting", "language": "en"}
+{"text": "namaste", "label": "greeting", "language": "hinglish"}
+{"text": "namaste kaise ho", "label": "greeting", "language": "hinglish"}
+{"text": "hello bhai", "label": "greeting", "language": "hinglish"}
+{"text": "kaise ho aap", "label": "greeting", "language": "hinglish"}
+{"text": "hey kya haal hai", "label": "greeting", "language": "hinglish"}
+{"text": "नमस्ते", "label": "greeting", "language": "hi"}
+{"text": "हेलो", "label": "greeting", "language": "hi"}
+{"text": "सुप्रभात", "label": "greeting", "language": "hi"}
+{"text": "आप कैसे हैं", "label": "greeting", "language": "hi"}
+{"text": "नमस्कार", "label": "greeting", "language": "hi"}
+{"text": "bye", "label": "farewell", "language": "en"}
+{"text": "goodbye", "label": "farewell", "language": "en"}
+{"text": "see you later", "label": "farewell", "language": "en"}
+{"text": "thanks, bye", "label": "farewell", "language": "en"}
+{"text": "ok thanks that is all", "label": "farewell", "language": "en"}
+{"text": "talk to you soon", "label": "farewell", "language": "en"}
+{"text": "alvida", "label": "farewell", "language": "hinglish"}
+{"text": "phir milenge", "label": "farewell", "language": "hinglish"}
+{"text": "chalo bye", "label": "farewell", "language": "hinglish"}
+{"text": "theek hai dhanyavaad bye", "label": "farewell", "language": "hinglish"}
+{"text": "ok bye", "label": "farewell", "language": "hinglish"}
+{"text": "धन्यवाद अलविदा", "label": "farewell", "language": "hi"}
+{"text": "बाय", "label": "farewell", "language": "hi"}
+{"text": "फिर मिलेंगे", "label": "farewell", "language": "hi"}
+{"text": "अलविदा", "label": "farewell", "language": "hi"}
+{"text": "शुक्रिया बाय बाय", "label": "farewell", "language": "hi"}
+{"text": "what were october sales", "label": "fact_lookup", "language": "en"}
+{"text": "who is the manager of the project", "label": "fact_lookup", "language": "en"}
+{"text": "when was the report published", "label": "fact_lookup", "language": "en"}
+{"text": "what is the total revenue", "label": "fact_lookup", "language": "en"}
+{"text": "where is the head office located", "label": "fact_lookup", "language": "en"}
+{"text": "which vendor supplied the laptops", "label": "fact_lookup", "language": "en"}
+{"text": "october ki sales kitni thi", "label": "fact_lookup", "language": "hinglish"}
+{"text": "revenue kitna hai", "label": "fact_lookup", "language": "hinglish"}
+{"text": "kaun hai project manager", "label": "fact_lookup", "language": "hinglish"}
+{"text": "report kab publish hui", "label": "fact_lookup", "language": "hinglish"}
+{"text": "head office kahan hai", "label": "fact_lookup", "language": "hinglish"}
+{"text": "laptops kis vendor ne diye", "label": "fact_lookup", "language": "hinglish"}
+{"text": "अक्टूबर की बिक्री कितनी थी", "label": "fact_lookup", "language": "hi"}
+{"text": "कुल राजस्व क्या है", "label": "fact_lookup", "language": "hi"}
+{"text": "रिपोर्ट कब प्रकाशित हुई", "label": "fact_lookup", "language": "hi"}
+{"text": "प्रोजेक्ट मैनेजर कौन है", "label": "fact_lookup", "language": "hi"}
+{"text": "मुख्य कार्यालय कहाँ है", "label": "fact_lookup", "language": "hi"}
+{"text": "लैपटॉप किस विक्रेता ने दिए", "label": "fact_lookup", "language": "hi"}
+{"text": "explain how the refund process works", "label": "explanation", "language": "en"}
+{"text": "why did sales drop in october", "label": "explanation", "language": "en"}
+{"text": "how does the approval workflow work", "label": "explanation", "language": "en"}
+{"text": "explain the policy in detail", "label": "explanation", "language": "en"}
+{"text": "describe the onboarding process", "label": "explanation", "language": "en"}
+{"text": "why was the budget reduced", "label": "explanation", "language": "en"}
+{"text": "refund process kaise kaam karta hai", "label": "explanation", "language": "hinglish"}
+{"text": "sales kyun gire", "label": "explanation", "language": "hinglish"}
+{"text": "approval workflow kaise chalta hai", "label": "explanation", "language": "hinglish"}
+{"text": "policy detail mein samjhao", "label": "explanation", "language": "hinglish"}
+{"text": "onboarding process explain karo", "label": "explanation", "language": "hinglish"}
+{"text": "budget kyun kam hua", "label": "explanation", "language": "hinglish"}
+{"text": "रिफंड प्रक्रिया कैसे काम करती है", "label": "explanation", "language": "hi"}
+{"text": "बिक्री क्यों घटी", "label": "explanation", "language": "hi"}
+{"text": "इसे विस्तार से समझाओ", "label": "explanation", "language": "hi"}
+{"text": "ऑनबोर्डिंग प्रक्रिया समझाइए", "label": "explanation", "language": "hi"}
+{"text": "बजट क्यों घटाया गया", "label": "explanation", "language": "hi"}
+{"text": "अनुमोदन प्रक्रिया कैसे चलती है", "label": "explanation", "language": "hi"}
+{"text": "summarize the report", "label": "summary", "language": "en"}
+{"text": "give me a summary of the document", "label": "summary", "language": "en"}
+{"text": "short summary of chapter two", "label": "summary", "language": "en"}
+{"text": "tl;dr of this section", "label": "summary", "language": "en"}
+{"text": "brief overview of the policy", "label": "summary", "language": "en"}
+{"text": "summarise the key points", "label": "summary", "language": "en"}
+{"text": "report ka summary do", "label": "summary", "language": "hinglish"}
+{"text": "document ka saar batao", "label": "summary", "language": "hinglish"}
+{"text": "is section ka short summary", "label": "summary", "language": "hinglish"}
+{"text": "policy ka overview do", "label": "summary", "language": "hinglish"}
+{"text": "key points ka summary batao", "label": "summary", "language": "hinglish"}
+{"text": "सारांश दीजिए", "label": "summary", "language": "hi"}
+{"text": "रिपोर्ट का सारांश बताओ", "label": "summary", "language": "hi"}
+{"text": "दस्तावेज़ का संक्षेप दो", "label": "summary", "language": "hi"}
+{"text": "इस अध्याय का सार बताइए", "label": "summary", "language": "hi"}
+{"text": "मुख्य बिंदुओं का सारांश", "label": "summary", "language": "hi"}
+{"text": "compare october with november", "label": "comparison", "language": "en"}
+{"text": "difference between plan a and plan b", "label": "comparison", "language": "en"}
+{"text": "how does q1 compare to q2", "label": "comparison", "language": "en"}
+{"text": "plan a vs plan b", "label": "comparison", "language": "en"}
+{"text": "which is higher october or november", "label": "comparison", "language": "en"}
+{"text": "compare it with november", "label": "comparison", "language": "en"}
+{"text": "october aur november ki tulna karo", "label": "comparison", "language": "hinglish"}
+{"text": "plan a aur plan b mein antar batao", "label": "comparison", "language": "hinglish"}
+{"text": "q1 ki q2 se tulna karo", "label": "comparison", "language": "hinglish"}
+{"text": "iski tulna november se karo", "label": "comparison", "language": "hinglish"}
+{"text": "dono mein kya difference hai", "label": "comparison", "language": "hinglish"}
+{"text": "अक्टूबर और नवंबर की तुलना करो", "label": "comparison", "language": "hi"}
+{"text": "दोनों में अंतर बताओ", "label": "comparison", "language": "hi"}
+{"text": "प्लान ए और प्लान बी की तुलना", "label": "comparison", "language": "hi"}
+{"text": "इसकी तुलना नवंबर से करो", "label": "comparison", "language": "hi"}
+{"text": "कौन सा अधिक है अक्टूबर या नवंबर", "label": "comparison", "language": "hi"}
+{"text": "list all the products", "label": "list_request", "language": "en"}
+{"text": "what are the main features", "label": "list_request", "language": "en"}
+{"text": "name the departments", "label": "list_request", "language": "en"}
+{"text": "give me the steps as a list", "label": "list_request", "language": "en"}
+{"text": "list the top customers", "label": "list_request", "language": "en"}
+{"text": "bullet points of the requirements", "label": "list_request", "language": "en"}
+{"text": "sabhi products ki list do", "label": "list_request", "language": "hinglish"}
+{"text": "features list mein batao", "label": "list_request", "language": "hinglish"}
+{"text": "departments ke naam batao", "label": "list_request", "language": "hinglish"}
+{"text": "top customers ki list do", "label": "list_request", "language": "hinglish"}
+{"text": "requirements bullet points mein do", "label": "list_request", "language": "hinglish"}
+{"text": "सभी विभागों की सूची दो", "label": "list_request", "language": "hi"}
+{"text": "मुख्य बिंदु सूचीबद्ध करो", "label": "list_request", "language": "hi"}
+{"text": "सभी उत्पादों की सूची", "label": "list_request", "language": "hi"}
+{"text": "शीर्ष ग्राहकों की सूची दीजिए", "label": "list_request", "language": "hi"}
+{"text": "आवश्यकताएं बिंदुवार बताओ", "label": "list_request", "language": "hi"}
+{"text": "how much was the total expense", "label": "numerical", "language": "en"}
+{"text": "how many employees joined", "label": "numerical", "language": "en"}
+{"text": "what is the percentage growth", "label": "numerical", "language": "en"}
+{"text": "what is the average order value", "label": "numerical", "language": "en"}
+{"text": "count of orders in october", "label": "numerical", "language": "en"}
+{"text": "how many units were sold", "label": "numerical", "language": "en"}
+{"text": "kitne employees hain", "label": "numerical", "language": "hinglish"}
+{"text": "total kharcha kitna hua", "label": "numerical", "language": "hinglish"}
+{"text": "growth percentage kya hai", "label": "numerical", "language": "hinglish"}
+{"text": "average order value kitni hai", "label": "numerical", "language": "hinglish"}
+{"text": "october mein kitne orders aaye", "label": "numerical", "language": "hinglish"}
+{"text": "कितने कर्मचारी हैं", "label": "numerical", "language": "hi"}
+{"text": "कुल खर्च कितना हुआ", "label": "numerical", "language": "hi"}
+{"text": "वृद्धि का प्रतिशत क्या है", "label": "numerical", "language": "hi"}
+{"text": "औसत ऑर्डर मूल्य कितना है", "label": "numerical", "language": "hi"}
+{"text": "अक्टूबर में कितने ऑर्डर आए", "label": "numerical", "language": "hi"}
+{"text": "what is gross margin", "label": "definition", "language": "en"}
+{"text": "define churn rate", "label": "definition", "language": "en"}
+{"text": "meaning of ebitda", "label": "definition", "language": "en"}
+{"text": "what does sla mean", "label": "definition", "language": "en"}
+{"text": "definition of net profit", "label": "definition", "language": "en"}
+{"text": "what is meant by attrition", "label": "definition", "language": "en"}
+{"text": "gross margin kya hota hai", "label": "definition", "language": "hinglish"}
+{"text": "churn rate ka matlab", "label": "definition", "language": "hinglish"}
+{"text": "ebitda kya hai", "label": "definition", "language": "hinglish"}
+{"text": "sla ka full form kya hai", "label": "definition", "language": "hinglish"}
+{"text": "net profit ki definition", "label": "definition", "language": "hinglish"}
+{"text": "सकल मार्जिन क्या होता है", "label": "definition", "language": "hi"}
+{"text": "चर्न रेट की परिभाषा", "label": "definition", "language": "hi"}
+{"text": "ईबिटडा का मतलब क्या है", "label": "definition", "language": "hi"}
+{"text": "शुद्ध लाभ की परिभाषा बताओ", "label": "definition", "language": "hi"}
+{"text": "एसएलए का अर्थ क्या है", "label": "definition", "language": "hi"}
+{"text": "and what about november", "label": "follow_up", "language": "en"}
+{"text": "what about the previous month", "label": "follow_up", "language": "en"}
+{"text": "and for q2", "label": "follow_up", "language": "en"}
+{"text": "what else", "label": "follow_up", "language": "en"}
+{"text": "tell me more about it", "label": "follow_up", "language": "en"}
+{"text": "how about last year", "label": "follow_up", "language": "en"}
+{"text": "aur november ka kya", "label": "follow_up", "language": "hinglish"}
+{"text": "uske baad kya", "label": "follow_up", "language": "hinglish"}
+{"text": "aur q2 ke liye", "label": "follow_up", "language": "hinglish"}
+{"text": "iske baare mein aur batao", "label": "follow_up", "language": "hinglish"}
+{"text": "pichle saal ka kya", "label": "follow_up", "language": "hinglish"}
+{"text": "और नवंबर का क्या", "label": "follow_up", "language": "hi"}
+{"text": "इसके बारे में और बताओ", "label": "follow_up", "language": "hi"}
+{"text": "और दूसरी तिमाही के लिए", "label": "follow_up", "language": "hi"}
+{"text": "पिछले महीने का क्या", "label": "follow_up", "language": "hi"}
+{"text": "और क्या", "label": "follow_up", "language": "hi"}
+{"text": "what do you mean", "label": "clarification", "language": "en"}
+{"text": "can you clarify that", "label": "clarification", "language": "en"}
+{"text": "i did not understand", "label": "clarification", "language": "en"}
+{"text": "please rephrase", "label": "clarification", "language": "en"}
+{"text": "which one do you mean", "label": "clarification", "language": "en"}
+{"text": "sorry, could you repeat that", "label": "clarification", "language": "en"}
+{"text": "iska matlab kya hai samjha nahi", "label": "clarification", "language": "hinglish"}
+{"text": "thoda clear karo", "label": "clarification", "language": "hinglish"}
+{"text": "kya aap dobara bata sakte hain", "label": "clarification", "language": "hinglish"}
+{"text": "mujhe samajh nahi aaya", "label": "clarification", "language": "hinglish"}
+{"text": "kaunsa wala bol rahe ho", "label": "clarification", "language": "hinglish"}
+{"text": "मैं समझा नहीं", "label": "clarification", "language": "hi"}
+{"text": "इसका क्या मतलब है", "label": "clarification", "language": "hi"}
+{"text": "कृपया दोबारा बताइए", "label": "clarification", "language": "hi"}
+{"text": "मुझे समझ नहीं आया", "label": "clarification", "language": "hi"}
+{"text": "ज़रा स्पष्ट कीजिए", "label": "clarification", "language": "hi"}
+{"text": "what is the weather today", "label": "out_of_scope", "language": "en"}
+{"text": "tell me a joke", "label": "out_of_scope", "language": "en"}
+{"text": "who won the cricket match", "label": "out_of_scope", "language": "en"}
+{"text": "write me a poem", "label": "out_of_scope", "language": "en"}
+{"text": "recommend a good movie", "label": "out_of_scope", "language": "en"}
+{"text": "book a flight for me", "label": "out_of_scope", "language": "en"}
+{"text": "aaj mausam kaisa hai", "label": "out_of_scope", "language": "hinglish"}
+{"text": "ek joke sunao", "label": "out_of_scope", "language": "hinglish"}
+{"text": "cricket match kaun jeeta", "label": "out_of_scope", "language": "hinglish"}
+{"text": "mujhe ek kavita likh do", "label": "out_of_scope", "language": "hinglish"}
+{"text": "koi achhi movie batao", "label": "out_of_scope", "language": "hinglish"}
+{"text": "आज का मौसम कैसा है", "label": "out_of_scope", "language": "hi"}
+{"text": "मुझे कविता सुनाओ", "label": "out_of_scope", "language": "hi"}
+{"text": "एक चुटकुला सुनाओ", "label": "out_of_scope", "language": "hi"}
+{"text": "क्रिकेट मैच कौन जीता", "label": "out_of_scope", "language": "hi"}
+{"text": "कोई अच्छी फिल्म बताओ", "label": "out_of_scope", "language": "hi"}

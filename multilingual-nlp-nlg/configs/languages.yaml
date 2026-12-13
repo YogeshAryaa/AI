@@ -1,0 +1,9 @@
+# "supported" means the pipeline handles the language. Measured quality is reported
+# by training/evaluate.py (per-language). Adding a language requires: stopwords/glossary,
+# templates in app/nlg/fallback_templates.py, labelled data and an evaluation set.
+default: en
+supported:
+  en: {name: English, script: Latin, token: "[LANG_EN]"}
+  hi: {name: Hindi, script: Devanagari, token: "[LANG_HI]"}
+  hinglish: {name: Hinglish, script: "Latin (romanised Hindi) or mixed", token: "[LANG_HINGLISH]"}
+other_token: "[LANG_OTHER]"

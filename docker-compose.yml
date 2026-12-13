@@ -1,0 +1,96 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - backend/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      SERVE_FRONTEND: "true"
+      # The backend reaches NLG over the Compose network, not localhost.
+      NLG_SERVICE_URL: http://nlg:8080
+      NLG_SERVICE_API_KEY: ${NLG_SERVICE_API_KEY:-change-this-nlg-key}
+      COMFYUI_URL: http://comfyui:8188
+      VOICESTUDIO_URL: http://voicestudio:3900
+      VOICESTUDIO_API_KEY: ${VOICESTUDIO_API_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      nlg:
+        condition: service_healthy
+    volumes:
+      - model-cache:/home/app/.cache
+
+  nlg:
+    build:
+      context: ./multilingual-nlp-nlg
+    restart: unless-stopped
+    environment:
+      SERVICE_API_KEY: ${NLG_SERVICE_API_KEY:-change-this-nlg-key}
+      AUTH_DISABLED: "false"
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_started
+    volumes:
+      - nlg-data:/srv/app/data
+      - nlg-artifacts:/srv/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+
+  comfyui:
+    build:
+      context: ./ComfyUI
+    profiles: [media]
+    restart: unless-stopped
+    ports:
+      - "8188:8188"
+    volumes:
+      - comfy-models:/opt/ComfyUI/models
+      - comfy-output:/opt/ComfyUI/output
+      - comfy-input:/opt/ComfyUI/input
+
+  voicestudio:
+    image: ghcr.io/debpalash/voicestudio:stable
+    profiles: [media]
+    restart: unless-stopped
+    environment:
+      OMNIVOICE_API_KEY: ${VOICESTUDIO_API_KEY:-}
+      OMNIVOICE_DATA_DIR: /app/omnivoice_data
+    ports:
+      - "3900:3900"
+    volumes:
+      - voicestudio-data:/app/omnivoice_data
+
+volumes:
+  mongo-data:
+  model-cache:
+  nlg-data:
+  nlg-artifacts:
+  comfy-models:
+  comfy-output:
+  comfy-input:
+  voicestudio-data:

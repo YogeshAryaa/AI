@@ -1,0 +1,100 @@
+{
+ "positive": [
+  {
+   "q": "give my web page a cleaner visual style with better spacing and contrast",
+   "expect": [
+    "frontend-design"
+   ]
+  },
+  {
+   "q": "how do I run headless chromium to test my login page",
+   "expect": [
+    "webapp-testing"
+   ]
+  },
+  {
+   "q": "expose our internal tools to an LLM agent over MCP",
+   "expect": [
+    "mcp-builder"
+   ]
+  },
+  {
+   "q": "merge two pdf files and rotate the pages",
+   "expect": [
+    "pdf-toolkit"
+   ]
+  },
+  {
+   "q": "add a table with repeating header rows to a word file",
+   "expect": [
+    "docx-toolkit"
+   ]
+  },
+  {
+   "q": "build a spreadsheet with formulas that recalculate and a native chart",
+   "expect": [
+    "xlsx-toolkit"
+   ]
+  },
+  {
+   "q": "how do I parametrize a pytest test and share a fixture across modules",
+   "expect": [
+    "pytest-skill"
+   ]
+  },
+  {
+   "q": "what status codes and error format should my API return",
+   "expect": [
+    "api-design"
+   ]
+  },
+  {
+   "q": "explain analyze shows a sequential scan, how to fix",
+   "expect": [
+    "postgres-best-practices"
+   ]
+  },
+  {
+   "q": "handle stripe subscription payments failing",
+   "expect": [
+    "stripe-best-practices"
+   ]
+  },
+  {
+   "q": "speed up app startup on iOS react native",
+   "expect": [
+    "react-native-best-practices"
+   ]
+  },
+  {
+   "q": "should I store the session in an httpOnly cookie",
+   "expect": [
+    "auth-best-practices"
+   ]
+  },
+  {
+   "q": "pin provider versions in a terraform module",
+   "expect": [
+    "terraform-style-guide"
+   ]
+  },
+  {
+   "q": "when to add use client in the next app router",
+   "expect": [
+    "nextjs-best-practices"
+   ]
+  },
+  {
+   "q": "look through this pull request for hard coded secrets and SSRF",
+   "expect": [
+    "differential-security-review"
+   ]
+  }
+ ],
+ "negative": [
+  "Summarise last month's placements by client",
+  "What benefits do contract employees get?",
+  "Draft a job description for a senior accountant",
+  "mere liye ek thank you message likho"
+ ]
+}

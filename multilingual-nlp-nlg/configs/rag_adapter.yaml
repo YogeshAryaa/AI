@@ -1,0 +1,16 @@
+# Map YOUR rag backend's chunk JSON to this service's chunk schema.
+# Dotted paths are supported (e.g. "metadata.file_name"). Fill these in once you know your contract.
+rag_backend:
+  base_url: ""                 # e.g. http://localhost:8001   (NOT guessed - supply yours)
+  auth_header: ""              # e.g. Authorization
+  auth_value_env: RAG_AUTH_VALUE
+chunk_field_mapping:
+  chunk_id: id
+  text: text
+  source_id: source
+  page: page
+  metadata: metadata
+nlg_service:
+  base_url: http://127.0.0.1:8080
+  api_key_env: SERVICE_API_KEY
+  timeout_seconds: 20

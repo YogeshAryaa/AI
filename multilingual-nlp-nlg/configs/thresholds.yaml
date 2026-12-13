@@ -1,0 +1,36 @@
+language:
+  min_confidence: 0.80        # below this, session/default language is preferred
+  short_message_tokens: 3
+  default: en
+intent:
+  min_confidence: 0.40
+  oos_threshold: 0.45         # out_of_scope accepted only above this probability
+evidence:
+  min_sentence_score: 0.12
+  min_term_coverage: 0.50
+  top_k_direct: 1
+  top_k_explanation: 3
+  relative_score_keep: 0.60
+  conflict_min_overlap: 0.60
+  max_chunks: 30
+  max_chunk_chars: 6000
+verification:
+  min_token_overlap: 0.60
+  min_tfidf_similarity: 0.30
+  strict_surface: true          # GRU output must reproduce evidence wording exactly (no agreement or grammar slips)
+confidence:                    # heuristic evidence-support score, NOT a calibrated probability
+  w_relevance: 0.40
+  w_coverage: 0.30
+  w_support: 0.30
+session:
+  ttl_seconds: 3600
+  max_turns: 10
+  max_entities: 20
+nlg:
+  use_gru: true
+  beam_width: 1
+  max_generation_length: 48
+  no_repeat_ngram: 3
+api:
+  max_request_bytes: 1000000
+  rate_limit_per_minute: 120

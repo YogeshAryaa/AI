@@ -1,0 +1,194 @@
+{
+ "positive": [
+  {
+   "q": "Build an accessible React dashboard with good typography",
+   "expect": [
+    "frontend-design"
+   ]
+  },
+  {
+   "q": "make my landing page look less generic, nicer fonts and colors",
+   "expect": [
+    "frontend-design"
+   ]
+  },
+  {
+   "q": "write a playwright script to click login and take a screenshot",
+   "expect": [
+    "webapp-testing"
+   ]
+  },
+  {
+   "q": "my e2e browser tests are flaky, sometimes pass sometimes fail",
+   "expect": [
+    "webapp-testing"
+   ]
+  },
+  {
+   "q": "create an MCP server that wraps our REST API",
+   "expect": [
+    "mcp-builder"
+   ]
+  },
+  {
+   "q": "extract tables from this scanned pdf",
+   "expect": [
+    "pdf-toolkit"
+   ]
+  },
+  {
+   "q": "fill the form fields in a PDF and flatten it",
+   "expect": [
+    "pdf-toolkit"
+   ]
+  },
+  {
+   "q": "generate a word document report with a table of contents",
+   "expect": [
+    "docx-toolkit"
+   ]
+  },
+  {
+   "q": "accept tracked changes in a .docx file",
+   "expect": [
+    "docx-toolkit"
+   ]
+  },
+  {
+   "q": "clean messy excel sheet, remove duplicates and add a chart",
+   "expect": [
+    "xlsx-toolkit"
+   ]
+  },
+  {
+   "q": "excel formula to sum by month with conditional formatting",
+   "expect": [
+    "xlsx-toolkit"
+   ]
+  },
+  {
+   "q": "write pytest tests with fixtures and parametrize for my parser",
+   "expect": [
+    "pytest-skill"
+   ]
+  },
+  {
+   "q": "how to mock an async function in python tests",
+   "expect": [
+    "pytest-skill"
+   ]
+  },
+  {
+   "q": "design a REST API for candidates with cursor pagination",
+   "expect": [
+    "api-design"
+   ]
+  },
+  {
+   "q": "how should I version my GraphQL API and handle errors",
+   "expect": [
+    "api-design"
+   ]
+  },
+  {
+   "q": "my postgres query is slow, which index should I add",
+   "expect": [
+    "postgres-best-practices"
+   ]
+  },
+  {
+   "q": "write a safe migration to add a column to a big postgres table",
+   "expect": [
+    "postgres-best-practices"
+   ]
+  },
+  {
+   "q": "integrate Stripe checkout and verify the webhook signature",
+   "expect": [
+    "stripe-best-practices"
+   ]
+  },
+  {
+   "q": "my React Native FlatList is laggy on android",
+   "expect": [
+    "react-native-best-practices"
+   ]
+  },
+  {
+   "q": "how to hash passwords and implement JWT refresh tokens",
+   "expect": [
+    "auth-best-practices"
+   ]
+  },
+  {
+   "q": "set up two factor login with TOTP",
+   "expect": [
+    "auth-best-practices"
+   ]
+  },
+  {
+   "q": "terraform module layout and remote state locking",
+   "expect": [
+    "terraform-style-guide"
+   ]
+  },
+  {
+   "q": "next.js server components vs client components data fetching",
+   "expect": [
+    "nextjs-best-practices"
+   ]
+  },
+  {
+   "q": "review this diff for sql injection and missing authorization",
+   "expect": [
+    "differential-security-review"
+   ]
+  },
+  {
+   "q": "ek react dashboard banao jo accessible ho aur mobile pe achha dikhe",
+   "expect": [
+    "frontend-design"
+   ]
+  },
+  {
+   "q": "pdf se table nikalna hai python mein",
+   "expect": [
+    "pdf-toolkit"
+   ]
+  },
+  {
+   "q": "excel mein duplicate rows hatao aur chart banao",
+   "expect": [
+    "xlsx-toolkit"
+   ]
+  },
+  {
+   "q": "password reset flow with secure cookies and sessions",
+   "expect": [
+    "auth-best-practices"
+   ]
+  },
+  {
+   "q": "cache invalidation for next.js app router fetch",
+   "expect": [
+    "nextjs-best-practices"
+   ]
+  },
+  {
+   "q": "unit tests for my fastapi endpoint",
+   "expect": [
+    "pytest-skill"
+   ]
+  }
+ ],
+ "negative": [
+  "What is our notice period policy?",
+  "Write a friendly email to thank a client for the meeting",
+  "How do I calculate gross margin on a staffing placement?",
+  "Who is the HR manager and what is the leave balance?",
+  "Translate this greeting into Hindi",
+  "Give me tips to improve the candidate interview experience",
+  "kal ka meeting schedule kya hai",
+  "Explain our sales funnel stages"
+ ]
+}

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Hub: datasets and models</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--line:#e3e7ee;--acc:#2f5bea;--ok:#12805c;--bad:#c0362c}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e8edf4;--mute:#97a3b6;--line:#283243;--acc:#6f93ff;--ok:#38c597;--bad:#ff7b70}}
+  *{box-sizing:border-box} body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  h1{font-size:18px;margin:0 auto 0 0} main{max-width:1000px;margin:0 auto;padding:16px}
+  nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px}
+  button{cursor:pointer} button.pri{background:var(--acc);color:#fff;border-color:var(--acc)} button.on{border-color:var(--acc);color:var(--acc)}
+  button.danger{color:var(--bad)} button:disabled{opacity:.5;cursor:default}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  h2{font-size:16px;margin:0 0 10px} .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+  .item{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .item:first-of-type{border-top:0} .grow{flex:1 1 260px;min-width:0} .mute{color:var(--mute);font-size:13px}
+  .tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;width:160px} .bar i{display:block;height:100%;background:var(--acc)}
+  pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:240px;overflow:auto}
+  #msg{position:sticky;top:0;z-index:2;margin-bottom:10px;padding:8px 12px;border-radius:8px;display:none;background:var(--card);border:1px solid var(--line)}
+  input[type=text],input[type=password],input[type=number]{min-width:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Hub <span class="mute">datasets and models</span></h1>
+  <input id="token" type="password" placeholder="Admin token" autocomplete="off" style="width:220px">
+  <button class="pri" id="connect">Connect</button>
+</header>
+<main>
+  <div id="msg" role="status"></div>
+  <nav id="tabs"></nav>
+  <div id="view"></div>
+</main>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ""); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+let token = ""; try { token = sessionStorage.getItem("hub_token") || ""; } catch (e) {}
+$("#token").value = token;
+function say(text, bad) { const m = $("#msg"); m.textContent = text; m.style.display = text ? "block" : "none"; m.className = bad ? "bad" : ""; if (text && !bad) setTimeout(() => { if (m.textContent === text) m.style.display = "none"; }, 6000); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "X-API-Key": token, ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { let d = r.statusText; try { const j = await r.json(); d = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch (e) {} throw new Error(d); }
+  return r;
+}
+const getJSON = async p => (await api(p)).json();
+const send = (p, method, body) => api(p, { method, body: body === undefined ? undefined : JSON.stringify(body) }).then(r => r.json());
+const mb = n => n ? (n / 1048576 >= 1024 ? (n / 1073741824).toFixed(1) + " GB" : Math.round(n / 1048576) + " MB") : "";
+async function run(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { say(e.message, true); } finally { btn.disabled = false; } }
+
+const tabs = { datasets: renderDatasets, models: renderModels, learning: renderLearning, credentials: renderCredentials };
+let current = "datasets", timer = null;
+function drawTabs() {
+  const nav = $("#tabs"); nav.replaceChildren(...Object.keys(tabs).map(k => h("button", { class: k === current ? "on" : "", onclick: () => { current = k; show(); } }, k[0].toUpperCase() + k.slice(1))));
+}
+async function show() { clearInterval(timer); drawTabs(); const v = $("#view"); v.replaceChildren(h("p", { class: "mute" }, "Loading…")); try { await tabs[current](v); } catch (e) { v.replaceChildren(h("p", { class: "bad" }, e.message)); } }
+$("#connect").onclick = () => { token = $("#token").value.trim(); try { sessionStorage.setItem("hub_token", token); } catch (e) {} show(); };
+
+// ---------------------------------------------------------------- datasets
+async function renderDatasets(v) {
+  const [list, jobs, presets] = await Promise.all([getJSON("/datasets"), getJSON("/datasets/jobs"), getJSON("/datasets/presets")]);
+  const src = h("select", {}, h("option", { value: "hf" }, "Hugging Face"), h("option", { value: "kaggle" }, "Kaggle"));
+  const q = h("input", { type: "text", placeholder: "Search datasets…", style: "flex:1 1 200px" });
+  const results = h("div");
+  const form = importForm();
+  const doSearch = b => run(b, async () => {
+    const r = await getJSON(`/datasets/search?source=${src.value}&q=${encodeURIComponent(q.value)}`);
+    results.replaceChildren(...r.results.map(d => h("div", { class: "item" },
+      h("div", { class: "grow" }, h("b", {}, d.id), " ", d.license && h("span", { class: "tag" }, d.license), d.gated && h("span", { class: "tag" }, "gated"),
+        h("div", { class: "mute" }, [d.title, d.downloads != null && d.downloads + " downloads"].filter(Boolean).join(" · "))),
+      h("button", { onclick: () => form.fill(src.value, d.id, "", d.license || "") }, "Use"))));
+    if (!r.results.length) results.replaceChildren(h("p", { class: "mute" }, "Nothing found."));
+  });
+  const sb = h("button", { class: "pri", onclick: e => doSearch(e.target) }, "Search");
+  q.addEventListener("keydown", e => { if (e.key === "Enter") sb.click(); });
+
+  const shelf = list.map(d => h("div", { class: "item" },
+    h("div", { class: "grow" }, h("b", {}, d.title || d.id), " ", h("span", { class: "tag" }, d.kind), h("span", { class: "tag" }, d.source + ":" + d.ref),
+      d.license && h("span", { class: "tag" }, d.license), d.status === "failed" && h("span", { class: "tag bad" }, "failed"),
+      h("div", { class: "mute" }, `${(d.item_count || 0).toLocaleString()} records` + (d.image_count ? `, ${d.image_count} images` : "") + ` · namespace ${d.namespace}`),
+      d.error && h("div", { class: "bad" }, d.error)),
+    h("label", { class: "mute" }, h("input", { type: "checkbox", checked: d.enabled, onchange: e => patch(d.id, { enabled: e.target.checked }) }), " use in answers"),
+    h("label", { class: "mute", title: "Allow examples from this dataset to be sent to online AI services" }, h("input", { type: "checkbox", checked: d.external_ok, onchange: e => patch(d.id, { external_ok: e.target.checked }) }), " allow online AI"),
+    d.kind === "image" ? h("button", { onclick: e => download(e.target, d.id, "zip") }, "Export zip") :
+      ["magicoder", "chat", "alpaca"].map(f => h("button", { onclick: e => download(e.target, d.id, f), title: "Training file (JSONL)" }, f)),
+    h("button", { class: "danger", onclick: async e => { if (confirm(`Delete "${d.title || d.id}" and all its records?`)) run(e.target, async () => { await send("/datasets/" + d.id, "DELETE"); show(); }); } }, "Delete")));
+
+  const jobRows = jobs.slice(0, 6).map(j => {
+    const pct = j.total ? Math.min(100, Math.round(100 * (j.processed + j.skipped + j.failed) / j.total)) : 0;
+    return h("div", { class: "item" }, h("div", { class: "grow" }, h("b", {}, j.ref), " ", h("span", { class: "tag " + (j.status === "failed" ? "bad" : j.status === "done" ? "ok" : "") }, j.status),
+      h("div", { class: "mute" }, `stored ${j.processed}, skipped ${j.skipped}, failed ${j.failed}` + (j.total ? ` of ${j.total}` : "")), j.error && h("div", { class: "bad" }, j.error)),
+      h("div", { class: "bar" }, h("i", { style: `width:${pct}%` })),
+      j.status === "running" && h("button", { onclick: e => run(e.target, async () => { await send(`/datasets/jobs/${j.id}/cancel`, "POST"); say("Cancelling…"); }) }, "Cancel"));
+  });
+  if (jobs.some(j => j.status === "running")) timer = setInterval(() => { if (current === "datasets" && !document.activeElement?.closest("form,input,select")) show(); }, 4000);
+
+  const ask = h("input", { type: "text", placeholder: "Try a coding question, e.g. write a python function to parse a CSV", style: "flex:1 1 300px" });
+  const out = h("pre", { style: "display:none" });
+  const test = h("button", { onclick: e => run(e.target, async () => {
+    const r = await send("/datasets/retrieve", "POST", { question: ask.value });
+    out.style.display = "block"; out.textContent = r.examples.length ? r.prompt_text_local_7b : "No example is clearly relevant to this question (nothing would be added to the prompt).";
+  }) }, "Test");
+
+  v.replaceChildren(
+    h("section", {}, h("h2", {}, "Find a dataset"), h("div", { class: "row" }, src, q, sb), results,
+      h("div", { class: "mute" }, "Suggestions: "), ...presets.map(p => h("div", { class: "item" }, h("div", { class: "grow" }, h("b", {}, p.title), " ", h("span", { class: "tag" }, p.kind), h("div", { class: "mute" }, p.note)),
+        h("button", { onclick: () => form.fill(p.source, p.ref, p.kind, "") }, "Use")))),
+    h("section", {}, h("h2", {}, "Import"), form.el),
+    jobRows.length ? h("section", {}, h("h2", {}, "Imports"), ...jobRows) : null,
+    h("section", {}, h("h2", {}, "Your datasets"), ...(shelf.length ? shelf : [h("p", { class: "mute" }, "Nothing imported yet.")])),
+    h("section", {}, h("h2", {}, "Test what the AI would see"), h("div", { class: "row" }, ask, test), out));
+}
+async function patch(id, body) { try { await send("/datasets/" + id, "PATCH", body); say("Saved."); } catch (e) { say(e.message, true); } }
+async function download(btn, id, format) {
+  run(btn, async () => {
+    const r = await api(`/datasets/${id}/export?format=${format}`); const blob = await r.blob();
+    const a = h("a", { href: URL.createObjectURL(blob), download: `${id}-${format}.${format === "zip" ? "zip" : "jsonl"}` }); document.body.append(a); a.click(); a.remove();
+    say("Downloaded. Check the licence of the dataset before training or sharing a model.");
+  });
+}
+function importForm() {
+  const f = { source: h("select", {}, h("option", { value: "hf" }, "Hugging Face"), h("option", { value: "kaggle" }, "Kaggle")),
+    ref: h("input", { type: "text", placeholder: "owner/name", style: "flex:2 1 240px" }), config: h("input", { type: "text", placeholder: "config (optional)", style: "width:150px" }),
+    split: h("input", { type: "text", placeholder: "split (train)", style: "width:120px" }),
+    max: h("input", { type: "number", value: "2000", min: "1", style: "width:100px", title: "Most records to import" }),
+    kind: h("select", {}, h("option", { value: "" }, "kind: auto"), h("option", { value: "code" }, "code"), h("option", { value: "text" }, "text"), h("option", { value: "image" }, "image")),
+    ns: h("input", { type: "text", value: "default", style: "width:110px", title: "Namespace" }),
+    ext: h("input", { type: "checkbox" }), license: "" };
+  const pre = h("pre", { style: "display:none" });
+  const body = () => ({ source: f.source.value, ref: f.ref.value.trim(), config: f.config.value.trim() || null, split: f.split.value.trim() || null,
+    kind: f.kind.value || null, max_items: parseInt(f.max.value) || 2000, namespace: f.ns.value.trim() || "default", license: f.license || null, external_ok: f.ext.checked });
+  const prev = h("button", { onclick: e => run(e.target, async () => {
+    const b = body(); const r = await send("/datasets/preview", "POST", { source: b.source, ref: b.ref, config: b.config, split: b.split });
+    pre.style.display = "block"; pre.textContent = JSON.stringify(r, null, 2);
+  }) }, "Preview");
+  const go = h("button", { class: "pri", onclick: e => run(e.target, async () => { const r = await send("/datasets/import", "POST", body()); say("Import started."); show(); }) }, "Import");
+  const el = h("div", {}, h("div", { class: "row" }, f.source, f.ref, f.config, f.split), h("div", { class: "row" }, "max records", f.max, f.kind, f.ns,
+    h("label", { class: "mute", title: "Off = examples go only to your own (local/trusted) AI" }, f.ext, " allow online AI to see examples"), prev, go), pre,
+    h("p", { class: "mute" }, "Imported text is used as reference examples and for training files. Check each dataset's licence; Magicoder data was generated with OpenAI models."));
+  return { el, fill(source, ref, kind, license) { f.source.value = source; f.ref.value = ref; f.kind.value = kind || ""; f.license = license; el.scrollIntoView({ behavior: "smooth" }); } };
+}
+
+// ---------------------------------------------------------------- models
+async function renderModels(v) {
+  const o = await getJSON("/models/overview");
+  const ol = o.ollama;
+  const status = h("div", { class: "row" }, h("b", {}, "Ollama"), " ",
+    ol.reachable ? h("span", { class: "ok" }, "connected " + (ol.url || "")) : h("span", { class: "bad" }, ol.problem || "not reachable"));
+  const log = h("pre", { style: "display:none" });
+  async function pull(name, btn) {
+    btn.disabled = true; log.style.display = "block"; log.textContent = "Starting…";
+    try {
+      const r = await api("/models/pull", { method: "POST", body: JSON.stringify({ model: name, provider_id: ol.provider_id }) });
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n"); buf = lines.pop();
+        for (const l of lines) { if (!l.trim()) continue; const ev = JSON.parse(l);
+          log.textContent = ev.status === "error" ? "Error: " + ev.error : `${name}: ${ev.status}` + (ev.percent != null ? ` ${ev.percent}% (${mb(ev.completed)} of ${mb(ev.total)})` : ""); if (ev.status === "success") { say(name + " is ready."); show(); return; } } }
+    } catch (e) { say(e.message, true); } finally { btn.disabled = false; }
+  }
+  const inst = ol.installed.map(m => h("div", { class: "item" }, h("div", { class: "grow" }, h("b", {}, m.name), " ", m.parameters && h("span", { class: "tag" }, m.parameters), m.quantization && h("span", { class: "tag" }, m.quantization),
+      h("span", { class: "mute" }, " " + mb(m.size_bytes)), (ol.running || []).some(r => r.name === m.name) && h("span", { class: "tag ok" }, "in memory"),
+      ol.answering_models.includes(m.name) && h("span", { class: "tag ok" }, ol.answering_models[0] === m.name ? "answers first" : "backup")),
+    h("button", { onclick: e => run(e.target, async () => { await send("/models/use", "POST", { model: m.name, provider_id: ol.provider_id }); say("Done."); show(); }) }, "Answer first"),
+    h("button", { class: "danger", onclick: e => { if (confirm("Remove " + m.name + " from the Ollama server?")) run(e.target, async () => { await api(`/models/${encodeURIComponent(m.name)}?provider_id=${ol.provider_id}`, { method: "DELETE" }); show(); }); } }, "Remove")));
+  const rec = o.recommended.map(m => h("div", { class: "item" }, h("div", { class: "grow" }, h("b", {}, m.title), " ", h("span", { class: "tag" }, m.purpose), m.approx_gb && h("span", { class: "tag" }, "~" + m.approx_gb + " GB"), m.ram_gb && h("span", { class: "tag" }, "RAM " + m.ram_gb + " GB+"), h("div", { class: "mute" }, m.id + " · " + m.note)),
+    m.installed ? h("span", { class: "ok" }, "installed") : h("button", { disabled: !ol.reachable, onclick: e => pull(m.id, e.target) }, "Download")));
+  const hq = h("input", { type: "text", placeholder: "Search GGUF models on Hugging Face, e.g. magicoder", style: "flex:1 1 240px" }), hres = h("div");
+  const hs = h("button", { onclick: e => run(e.target, async () => {
+    const r = await getJSON("/models/hf-search?q=" + encodeURIComponent(hq.value));
+    hres.replaceChildren(...r.results.map(m => h("div", { class: "item" }, h("div", { class: "grow" }, h("b", {}, m.id), " ", m.license && h("span", { class: "tag" }, m.license), h("div", { class: "mute" }, (m.downloads || 0) + " downloads · " + m.ollama_name)),
+      h("button", { disabled: !ol.reachable, onclick: e2 => pull(m.ollama_name, e2.target) }, "Download"))));
+  }) }, "Search");
+  const img = o.image;
+  v.replaceChildren(h("section", {}, status, log, ...(inst.length ? inst : [h("p", { class: "mute" }, "No models installed on this Ollama server.")])),
+    h("section", {}, h("h2", {}, "Recommended"), ...rec),
+    h("section", {}, h("h2", {}, "More from Hugging Face"), h("div", { class: "row" }, hq, hs), hres),
+    h("section", {}, h("h2", {}, "Image generation"), h("p", { class: "mute" }, `Order tried: ${img.chain.join(" → ") || "off"} (IMAGE_PROVIDER). Own model: ${img.local_model} ${img.local_installed ? "(diffusers installed)" : "(diffusers not installed)"}. Ollama image model: ${img.ollama_model}.`)));
+}
+
+// ---------------------------------------------------------------- learning
+async function renderLearning(v) {
+  const [st, list] = await Promise.all([getJSON("/learn/status"), getJSON("/learn/candidates?status=pending&limit=30")]);
+  const rows = list.map(c => {
+    const box = h("textarea", { rows: "8", style: "width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:inherit" });
+    box.value = c.answer;
+    const act = (path, body) => e => run(e.target, async () => { await send(path, "POST", body); say("Done."); show(); });
+    return h("div", { class: "item", style: "display:block" },
+      h("div", {}, h("b", {}, c.question), " ", c.lang && h("span", { class: "tag" }, c.lang), h("span", { class: "tag" }, "namespace " + c.namespace),
+        c.up > 0 && h("span", { class: "tag ok" }, "user thumbs-up"), c.down > 0 && h("span", { class: "tag bad" }, "thumbs-down"),
+        c.uses_database_fields && h("span", { class: "tag bad", title: "The answer uses field names from your database: check it before approving" }, "uses your database fields"),
+        h("span", { class: "mute" }, " " + (c.model || ""))),
+      box,
+      h("div", { class: "row" },
+        h("button", { class: "pri", onclick: e => run(e.target, async () => { await send(`/learn/candidates/${c.id}/approve`, "POST", box.value !== c.answer ? { answer: box.value } : {}); say("Learned."); show(); }) }, "Approve (learn this)"),
+        h("button", { class: "danger", onclick: act(`/learn/candidates/${c.id}/reject`) }, "Reject")));
+  });
+  const k = st.candidates;
+  v.replaceChildren(
+    h("section", {}, h("h2", {}, "Learning from answers"),
+      h("p", { class: "mute" }, `Mode: ${st.mode} (LEARN_MODE in .env: off, review or auto). Waiting ${k.pending}, learned ${st.learned_examples} examples, rejected ${k.rejected}. `
+        + `The AI keeps code answers that passed its own syntax check. Nothing is learned until you approve it here (review) or the person who asked gives a thumbs-up (auto). `
+        + `Approved answers become examples for similar questions, stay private to your own AI, and can be exported or deleted under Datasets (self-learned-...).`)),
+    h("section", {}, h("h2", {}, "Waiting for your decision"), ...(rows.length ? rows : [h("p", { class: "mute" }, "Nothing waiting. Ask the chat a few coding questions and the good answers appear here.")])));
+}
+
+// ---------------------------------------------------------------- credentials
+async function renderCredentials(v) {
+  const s = (await getJSON("/datasets/status")).credentials;
+  const hf = h("input", { type: "password", placeholder: s.huggingface.configured ? "saved (" + s.huggingface.hint + "), type to replace" : "hf_…", autocomplete: "off" });
+  const ku = h("input", { type: "text", value: s.kaggle.username || "", placeholder: "Kaggle username" });
+  const kk = h("input", { type: "password", placeholder: s.kaggle.configured ? "saved, type to replace" : "Kaggle API key", autocomplete: "off" });
+  const kt = h("input", { type: "password", placeholder: "or a KGAT_ access token", autocomplete: "off" });
+  const save = h("button", { class: "pri", onclick: e => run(e.target, async () => {
+    const b = {}; if (hf.value) b.hf_token = hf.value; if (ku.value !== (s.kaggle.username || "")) b.kaggle_username = ku.value; if (kk.value) b.kaggle_key = kk.value; if (kt.value) b.kaggle_token = kt.value;
+    await send("/datasets/credentials", "PUT", b); say("Saved (encrypted)."); show();
+  }) }, "Save");
+  const clear = (label, body) => h("button", { class: "danger", onclick: e => run(e.target, async () => { await send("/datasets/credentials", "PUT", body); show(); }) }, label);
+  v.replaceChildren(h("section", {}, h("h2", {}, "Hugging Face"), h("p", { class: "mute" }, s.huggingface.note + " Source: " + (s.huggingface.source || "none")), h("div", { class: "row" }, hf, clear("Remove", { hf_token: "" }))),
+    h("section", {}, h("h2", {}, "Kaggle"), h("p", { class: "mute" }, s.kaggle.note + " Source: " + (s.kaggle.source || "none")), h("div", { class: "row" }, ku, kk), h("div", { class: "row" }, kt, clear("Remove", { kaggle_username: "", kaggle_key: "", kaggle_token: "" }))),
+    h("div", { class: "row" }, save), h("p", { class: "mute" }, "Tokens are stored encrypted in your MongoDB and never shown again. You can also set HF_TOKEN, KAGGLE_USERNAME and KAGGLE_KEY (or KAGGLE_API_TOKEN) in .env."));
+}
+if (token) show(); else { drawTabs(); $("#view").replaceChildren(h("p", { class: "mute" }, "Enter the admin token (ADMIN_TOKEN from .env) and press Connect.")); }
+</script>
+</body>
+</html>

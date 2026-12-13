@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "kind": "logreg",
+  "n_train": 207,
+  "holdout_report": {
+    "macro_f1": 0.5520197395197395,
+    "per_language_macro_f1": {
+      "en": 0.8204761904761904,
+      "hi": 0.19,
+      "hinglish": 0.48888888888888893
+    }
+  },
+  "trained": "2026-12-10T01:41:20.439092+00:00",
+  "labels": [
+    "greeting",
+    "farewell",
+    "fact_lookup",
+    "explanation",
+    "summary",
+    "comparison",
+    "list_request",
+    "numerical",
+    "definition",
+    "follow_up",
+    "clarification",
+    "out_of_scope"
+  ]
+}

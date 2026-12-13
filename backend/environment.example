@@ -1,0 +1,144 @@
+# ======================= Required =======================
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DB=ragapp
+# Admin login for this app's UI (full access). Make it long and random, e.g.:
+#   python -c "import secrets; print(secrets.token_urlsafe(32))"
+# Do NOT give this to your other systems: create an API key per system in "Connect apps".
+ADMIN_TOKEN=change-me-to-a-long-random-string
+# Encrypts stored provider API keys. Never change it after adding providers.
+APP_SECRET_KEY=change-me-to-another-long-random-string
+
+# ======================= Security =======================
+# Browsers allowed to call the API directly (your systems should call it from their servers instead)
+CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+# false in production hides the interactive /docs page
+DOCS_ENABLED=true
+MAX_UPLOAD_MB=50
+# default requests/minute for new app keys
+DEFAULT_KEY_RPM=120
+
+# ======================= Embeddings =======================
+# multilingual-e5-small: English + Hindi + Hinglish, fast on CPU (default).
+# Stronger but ~4x slower: BAAI/bge-m3. English-only (old default): BAAI/bge-small-en-v1.5
+# Changing this re-embeds all your data automatically in the background (no re-upload needed).
+EMBEDDING_MODEL=intfloat/multilingual-e5-small
+# Leave empty: the right prefixes are chosen for known models. "none" disables them.
+QUERY_PREFIX=
+DOC_PREFIX=
+# torch | onnx (onnx ~2x faster on CPU, needs: pip install "optimum[onnxruntime]")
+EMBEDDING_BACKEND=torch
+EMBEDDING_BATCH_SIZE=64
+# FlashRank multilingual reranker for internal and web results (downloads its model on first use).
+RERANKER_MODEL=ms-marco-MultiBERT-L-12
+
+# ======================= Vector search =======================
+# local = in this server's memory (any MongoDB; ~1.5 GB RAM per 1M pieces with float32)
+# atlas = MongoDB Atlas $vectorSearch (millions of pieces, no RAM needed; free M0 tier works)
+VECTOR_BACKEND=local
+VECTOR_INDEX_NAME=vector_index
+# float16 halves the RAM of the local index (slightly slower search)
+VECTOR_DTYPE=float32
+
+# ======================= Answering defaults (also editable in the UI) =======================
+# auto = match level measured from your data | manual = use MIN_SCORE
+MIN_SCORE_MODE=auto
+MIN_SCORE=0.5
+TOP_K=5
+CACHE_ENABLED=true
+CACHE_THRESHOLD=0.97
+CACHE_TTL_DAYS=14
+# false = your data is only sent to providers marked "local" (e.g. Ollama)
+SEND_CONTEXT_TO_EXTERNAL=true
+MAX_CONTEXT_CHARS=6000
+QUERY_REWRITE=true
+# Optional multilingual grounded answer service (run multilingual-nlp-nlg on port 8080).
+# Leave blank to use the existing local answer path.
+NLG_SERVICE_URL=http://nlg:8080
+NLG_SERVICE_API_KEY=change-this-nlg-key
+NLG_SERVICE_TIMEOUT_SECONDS=20
+# Chat history retention in days (0 = keep forever)
+HISTORY_DAYS=0
+
+# ---- Files the AI makes in the chat: "iski PDF bana do", "make a PDF on our leave policy",
+# "ek office poster ki image banao". PDFs are made on this server; for images only the prompt is sent out.
+CHAT_FILES=true
+# Order to try, comma separated: comfyui = local ComfyUI server | local = diffusers on this server
+# | pollinations = free online, no key | openai = any OpenAI-compatible /images/generations API | off
+# Set only local provider names to keep images on this server. In the chat, "online" / "apne AI se" picks one for that image.
+IMAGE_PROVIDER=comfyui,local,pollinations
+COMFYUI_URL=http://127.0.0.1:8188
+COMFYUI_TIMEOUT_SECONDS=900
+# Own image AI (diffusers). ~2.5 GB download once. Check the model licence before commercial use.
+IMAGE_LOCAL_MODEL=stabilityai/sd-turbo
+IMAGE_LOCAL_STEPS=2
+# default colour of chat PDFs (blue, green, red, purple, orange, teal, ...); "green theme mein PDF" overrides it
+PDF_COLOR=blue
+# openai examples: https://api.openai.com/v1 (gpt-image-1), https://api.together.xyz/v1 (black-forest-labs/FLUX.1-schnell)
+IMAGE_API_URL=
+IMAGE_API_KEY=
+IMAGE_MODEL=
+IMAGE_SIZE=1024x1024
+# delete generated files after N days (0 = keep)
+FILES_DAYS=0
+
+# ---- Studio (Scan & read, Resume builder, Poster maker): runs on this server, no AI service.
+# OCR languages (EasyOCR codes). Hindi works together with English. "en" alone is a bit faster.
+OCR_LANGUAGES=en,hi
+# where the OCR models (~100 MB, downloaded once) are kept; empty = ~/.EasyOCR
+OCR_MODEL_DIR=
+
+# ---- VoiceStudio (local speech generation, voice cloning, transcription): https://github.com/debpalash/VoiceStudio
+VOICESTUDIO_URL=http://localhost:3900
+# Optional Bearer token (only needed if VoiceStudio runs in remote/server mode with OMNIVOICE_API_KEY)
+VOICESTUDIO_API_KEY=
+VOICESTUDIO_MODEL=tts-1
+VOICESTUDIO_VOICE=alloy
+VOICESTUDIO_FORMAT=wav
+
+CHUNK_CHARS=1000
+CHUNK_OVERLAP=150
+
+# ======================= MongoDB auto-sync =======================
+#   (empty) = only collections you connect in the UI | * = every collection | products,orders = these
+AUTO_SYNC_COLLECTIONS=
+AUTO_SYNC_MINUTES=5
+# 0 = no limit on records per collection
+SYNC_MAX_RECORDS=0
+
+# ======================= Ollama, speed and code writing (v2.5) =======================
+# Native Ollama API: context size and keep-alive per request. Set false to use only the OpenAI-compatible endpoint.
+OLLAMA_NATIVE=true
+OLLAMA_KEEP_ALIVE=24h
+OLLAMA_NUM_CTX=8192
+OLLAMA_WARMUP=true
+# auto = skip the AI follow-up rewrite when a question is already clear | always | never
+CONDENSE_MODE=auto
+# Let local/trusted AI see the field NAMES (never values) of your connected collections when it writes database code
+SCHEMA_CONTEXT=true
+# Syntax-check generated Python/JSON (nothing is executed) and ask the AI to fix it once if broken
+CODE_VERIFY=true
+
+# ======================= Datasets and models: Hugging Face, Kaggle, Ollama (v2.6) =======================
+# Open http://localhost:8000/hub (admin token) to search, import and manage. Tokens can be saved there (encrypted in MongoDB)
+# instead of here. Public Hugging Face datasets work without a token.
+HF_TOKEN=
+KAGGLE_USERNAME=
+KAGGLE_KEY=
+# or a Kaggle access token (starts with KGAT_)
+KAGGLE_API_TOKEN=
+DATASET_MAX_ITEMS=100000
+DATASET_MAX_MB=500
+DATASET_IMAGE_MAX_MB=5
+# Add 1-2 similar solved examples from your imported datasets to code prompts (local/trusted AI only unless you allow more per dataset)
+DATASET_EXAMPLES=true
+DATASET_EXAMPLES_COUNT=2
+# Ollama image generation (experimental, macOS only when written): put "ollama" first in IMAGE_PROVIDER, e.g. ollama,local,pollinations
+IMAGE_OLLAMA_MODEL=x/z-image-turbo
+
+# ======================= Self-learning from approved answers (v2.7) =======================
+# off    = nothing is kept
+# review = good code answers wait in the Hub (Learning tab) until an admin approves them   (default, safest)
+# auto   = the person who asked can approve with a thumbs-up (POST /learn/{learn_id}/vote); answers that use your
+#          database field names still wait for an admin
+LEARN_MODE=review
+LEARN_MAX_PENDING=500

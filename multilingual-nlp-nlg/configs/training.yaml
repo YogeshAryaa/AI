@@ -1,0 +1,17 @@
+nlg:
+  batch_size: 4                # spec baseline; raise (16-64) if RAM allows -> much faster on CPU
+  epochs: 8
+  learning_rate: 0.001
+  clipnorm: 1.0
+  early_stopping_patience: 3
+  lr_reduce_factor: 0.5
+  lr_reduce_patience: 1
+  validation_split_by: group   # split by conversation/source, never random rows alone
+  tf_num_threads: 2
+replay:
+  historical_fraction: 0.5     # fraction of the new training set drawn from historical data
+  max_per_language_ratio: 1.5  # cap the largest language at 1.5x the smallest
+promotion:
+  max_unsupported_claim_rate: 0.0
+  min_claim_support_rate: 0.98
+  max_val_loss_regression: 0.05

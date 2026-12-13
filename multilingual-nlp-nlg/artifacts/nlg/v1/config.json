@@ -1,0 +1,38 @@
+{
+  "version": "v1",
+  "model": {
+    "embedding_dim": 64,
+    "encoder_units": 96,
+    "decoder_units": 96,
+    "encoder_layers": 1,
+    "decoder_layers": 1,
+    "attention_units": 96,
+    "vocab_size": 126,
+    "max_input_length": 48,
+    "max_output_length": 48,
+    "dropout": 0.2
+  },
+  "trained": "2026-12-10T01:39:45.030736+00:00",
+  "n_train": 5219,
+  "n_val": 480,
+  "per_language_train": {
+    "en": 1720,
+    "hinglish": 1789,
+    "hi": 1710
+  },
+  "train_seconds": 206.2,
+  "epochs_run": 22,
+  "val_loss": 0.013482674024999142,
+  "val_token_accuracy": 0.9909077882766724,
+  "training": {
+    "batch_size": 4,
+    "learning_rate": 0.001,
+    "clipnorm": 1.0
+  },
+  "note": "trained from scratch; no pretrained weights",
+  "exact_match_val": {
+    "en": 0.864,
+    "hinglish": 0.902,
+    "hi": 0.855
+  }
+}

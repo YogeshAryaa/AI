@@ -1,0 +1,15 @@
+{
+  "version": "v2",
+  "features": [
+    "token_distance_inv",
+    "has_currency",
+    "has_unit",
+    "is_year",
+    "asks_amount",
+    "is_first",
+    "is_last"
+  ],
+  "n": 3284,
+  "train_acc": 0.883373934226553,
+  "trained": "2026-12-10T01:41:21.926777+00:00"
+}

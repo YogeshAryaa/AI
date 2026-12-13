@@ -1,0 +1,38 @@
+# Licenses below are what the dataset cards stated when this file was written.
+# VERIFY them yourself before use and then set reviewed: true. Loaders refuse unreviewed sets.
+huggingface:
+  xquad:
+    hf_id: google/xquad
+    configs: [xquad.en, xquad.hi]
+    purpose: extractive_qa
+    license: "CC-BY-SA-4.0 (verify)"
+    reviewed: false
+  mlqa:
+    hf_id: facebook/mlqa
+    configs: [mlqa.en.en, mlqa.hi.hi]
+    purpose: extractive_qa
+    license: "CC-BY-SA-3.0 (verify)"
+    reviewed: false
+  tydiqa:
+    hf_id: google-research-datasets/tydiqa
+    configs: [secondary_task]     # NOTE: TyDi QA has no Hindi subset; English rows only help the en model
+    purpose: question_answering
+    license: "Apache-2.0 (verify)"
+    reviewed: false
+  xnli:
+    hf_id: facebook/xnli
+    configs: [en, hi]
+    purpose: verification_classification   # NOT used for answer generation
+    license: "CC-BY-NC-4.0 for part of the data (verify; non-commercial!)"
+    reviewed: false
+kaggle:
+  enabled: true
+  input_directory: data/raw/kaggle
+  license_reviewed: false
+  column_mapping:
+    question: question
+    answer: answer
+    context: context
+    language: language
+    conversation_id: conversation_id
+    feedback: feedback

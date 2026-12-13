@@ -1,0 +1,18 @@
+{
+  "active": {
+    "intent": "v1",
+    "span_ranker": "v2",
+    "nlg": "v1"
+  },
+  "history": {
+    "intent": [
+      "v1"
+    ],
+    "span_ranker": [
+      "v2"
+    ],
+    "nlg": [
+      "v1"
+    ]
+  }
+}

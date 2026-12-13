@@ -1,0 +1,14 @@
+nlg:
+  embedding_dim: 64
+  encoder_units: 96
+  decoder_units: 96
+  encoder_layers: 1
+  decoder_layers: 1
+  attention_units: 96
+  vocab_size: 8000
+  max_input_length: 48
+  max_output_length: 48
+  dropout: 0.2
+intent:
+  classifier: logreg           # logreg | svc (svc is wrapped in CalibratedClassifierCV)
+  C: 10.0

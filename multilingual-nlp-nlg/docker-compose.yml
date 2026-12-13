@@ -1,0 +1,17 @@
+services:
+  nlg:
+    build: .
+    ports: ["8080:8080"]
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./data:/srv/app/data          # feedback DB + datasets persist outside the container
+      - ./artifacts:/srv/app/artifacts
+    depends_on: [redis]
+    restart: unless-stopped
+    mem_limit: 2g
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]

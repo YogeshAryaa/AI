@@ -1,0 +1,5 @@
+-r requirements.txt
+datasets>=2.19
+kaggle>=1.6
+pytest>=8.0
+nltk>=3.8
